@@ -118,13 +118,36 @@ function switchTab(tab) {
     // בחירה חופשית של פרק רק בקריאה הכללית; בשאר קוראים לפי הימים או לפי רשימה
     document.getElementById('selectorSection').hidden = tab !== 'general';
     document.getElementById('selectorDivider').hidden = tab !== 'general';
-    if (generalMode) monthlyMode = false;
+    monthlyMode = tab === 'monthly';
+    // כניסה ללשונית מציגה מיד את הפרקים של היום; יום אחר שכבר נבחר נשאר
+    if (tab === 'daily' && selectedDay === null) selectDay(todayIndex, false);
+    if (tab === 'monthly' && selectedMonthDay === null) selectMonthDay(todayHebrewDay - 1, false);
     if (tab === 'personal') renderPersonal();
     if (tab === 'tikkun') renderTikkun();
+    updateEmptyState();
     if (currentChapter) {
         updateMarkReadBtn(currentChapter);
         updateChapterNav();
     }
+}
+
+// הטקסט שמופיע כשעוד לא נפתח פרק, לפי הלשונית
+function updateEmptyState() {
+    const [text, hint] = {
+        general: ['בחר פרק מהרשימה למעלה<br>כדי להתחיל בקריאה', '150 פרקים · ספר תהילים'],
+        daily: [selectedDay === null || selectedDay === todayIndex
+            ? 'בחר פרק מפרקי היום למעלה<br>או עבור ליום אחר'
+            : `בחר פרק מפרקי יום ${dailySchedule[selectedDay].name}<br>כדי להתחיל בקריאה`, 'כל ספר התהילים בשבוע'],
+        monthly: [selectedMonthDay === null || selectedMonthDay === todayHebrewDay - 1
+            ? 'בחר פרק מפרקי היום למעלה<br>או עבור ליום אחר'
+            : `בחר פרק מיום ${toGematria(selectedMonthDay + 1)} לחודש<br>כדי להתחיל בקריאה`, 'כל ספר התהילים בחודש'],
+        personal: getPersonalList().length
+            ? ['בחר פרק מהרשימה שלך<br>כדי להתחיל בקריאה', 'הפרקים שלי · קריאה אישית']
+            : ['הרשימה שלך עוד ריקה<br>בחר פרקים למעלה', 'הפרקים שלי · קריאה אישית'],
+        tikkun: ['בחר מזמור מהרשימה למעלה<br>כדי להתחיל בקריאה', '10 מזמורים · תיקון הכללי'],
+    }[currentTab];
+    emptyState.querySelector('.empty-text').innerHTML = text;
+    emptyState.querySelector('.empty-hint').textContent = hint;
 }
 
 // =====================
@@ -512,6 +535,7 @@ function togglePersonalChapter(num, btn) {
     btn.classList.toggle('picked', picked);
     btn.setAttribute('aria-pressed', picked);
     updatePersonalPickCount(next.length);
+    updateEmptyState();
     if (currentChapter) {
         updateMarkReadBtn(currentChapter);
         updateChapterNav();
@@ -528,10 +552,10 @@ function clearPersonalReads() {
 // =====================
 // SELECT WEEKLY DAY
 // =====================
-function selectDay(index) {
+function selectDay(index, scroll = true) {
     selectedDay = index;
     monthlyMode = false;
-    selectedMonthDay = null;
+    updateEmptyState();
     const day = dailySchedule[index];
 
     document.querySelectorAll('.day-card').forEach((c, i) => {
@@ -571,14 +595,15 @@ function selectDay(index) {
         : `${total} פרקים לקריאה`;
 
     bar.classList.add('visible');
-    bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (scroll) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // =====================
 // SELECT MONTHLY DAY
 // =====================
-function selectMonthDay(index) {
+function selectMonthDay(index, scroll = true) {
     selectedMonthDay = index;
+    updateEmptyState();
     const entry = monthlySchedule[index];
 
     document.querySelectorAll('.month-day-card').forEach((c, i) => {
@@ -625,7 +650,7 @@ function selectMonthDay(index) {
         : `${total} פרקים לקריאה`;
 
     bar.classList.add('visible');
-    bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (scroll) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // =====================
@@ -835,7 +860,8 @@ function toggleRead() {
 // בקריאה חודשית ושבועית – רק הפרקים של היום שנבחר; אחרת – כל הספר
 function getNavRange(num) {
     if (monthlyMode && selectedMonthDay !== null) {
-        return monthlySchedule[selectedMonthDay].range;
+        const range = monthlySchedule[selectedMonthDay].range;
+        if (num >= range[0] && num <= range[1]) return range;
     }
     if (!generalMode && currentTab === 'daily' && selectedDay !== null) {
         const range = dailySchedule[selectedDay].range;
