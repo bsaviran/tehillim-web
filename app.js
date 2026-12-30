@@ -113,6 +113,9 @@ function switchTab(tab) {
     // בלשונית האישית, פרק שאינו ברשימה מתנהג כמו בקריאה הכללית
     generalMode = tab === 'general' || tab === 'personal';
     document.getElementById('btnRandom').hidden = tab !== 'general';
+    // בחירה חופשית של פרק רק בקריאה הכללית; בשאר קוראים לפי הימים או לפי הרשימה האישית
+    document.getElementById('selectorSection').hidden = tab !== 'general';
+    document.getElementById('selectorDivider').hidden = tab !== 'general';
     if (generalMode) monthlyMode = false;
     if (tab === 'personal') renderPersonal();
     if (currentChapter) {
