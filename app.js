@@ -125,6 +125,7 @@ function switchTab(tab) {
     if (tab === 'personal') renderPersonal();
     if (tab === 'tikkun') renderTikkun();
     updateTikkunOutro();
+    document.getElementById('yehiRatzon').hidden = tab === 'tikkun'; // שם יש קטע פתיחה משלו
     updateEmptyState();
     if (currentChapter) {
         updateMarkReadBtn(currentChapter);
