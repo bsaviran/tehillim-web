@@ -845,12 +845,11 @@ main {
 .tikkun-intro p {
     font-family: 'Noto Serif Hebrew', serif;
     font-size: calc(1.1rem * var(--text-scale, 1));
-    line-height: 1.9;
+    line-height: 2.1;
     margin-top: 0.9rem;
 }
 
 .tikkun-outro { max-width: none; margin: 2rem 0 0; }
-.tikkun-outro p { line-height: 2.1; }
 /* התפילה עצמה רצופה, בלי רווח בין הפסקאות */
 .tikkun-outro p:not(.tikkun-note) + p:not(.tikkun-note) { margin-top: 0; }
 .tikkun-intro .tikkun-note { font-size: 0.9rem; color: var(--text-dim); }
