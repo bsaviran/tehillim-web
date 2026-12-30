@@ -100,7 +100,28 @@ function isMonthRead(num) { return getMonthReadSet().has(num); }
 // Current tab
 let currentTab = 'general';
 
+// הפרק הפתוח בכל לשונית: { num, verseStart, verseEnd }
+const openChapters = {};
+
+function restoreTabChapter() {
+    const saved = openChapters[currentTab];
+    if (saved) fetchPerek(saved.num, undefined, saved.verseStart, saved.verseEnd, false);
+    else closeChapter();
+}
+
+function closeChapter() {
+    fetchId++; // טעינה שעוד לא הסתיימה לא תופיע בלשונית החדשה
+    currentChapter = 0;
+    perekSelect.selectedIndex = 0;
+    loader.style.display = 'none';
+    chapterContent.style.display = 'none';
+    emptyState.style.display = '';
+    document.querySelectorAll('.day-chapter-btn, .month-chapter-btn, .general-chapter-btn')
+        .forEach(b => b.classList.remove('reading'));
+}
+
 function switchTab(tab) {
+    const changed = tab !== currentTab;
     currentTab = tab;
     document.getElementById('tabDaily').classList.toggle('active', tab === 'daily');
     document.getElementById('tabMonthly').classList.toggle('active', tab === 'monthly');
@@ -124,13 +145,12 @@ function switchTab(tab) {
     if (tab === 'monthly' && selectedMonthDay === null) selectMonthDay(todayHebrewDay - 1, false);
     if (tab === 'personal') renderPersonal();
     if (tab === 'tikkun') renderTikkun();
+    if (changed) restoreTabChapter();
     updateTikkunOutro();
-    document.getElementById('yehiRatzon').hidden = tab === 'tikkun'; // שם יש קטע פתיחה משלו
+    // לפני הקריאה: יהי רצון בכללית ובאישית, רק "לכו נרננה" בשבועית ובחודשית; לתיקון הכללי קטע משלו
+    document.getElementById('yehiRatzon').hidden = tab !== 'general' && tab !== 'personal';
+    document.getElementById('lechuNeranena').hidden = tab !== 'daily' && tab !== 'monthly';
     updateEmptyState();
-    if (currentChapter) {
-        updateMarkReadBtn(currentChapter);
-        updateChapterNav();
-    }
 }
 
 // הטקסט שמופיע כשעוד לא נפתח פרק, לפי הלשונית
@@ -693,10 +713,13 @@ function loadTehillim() {
 }
 loadTehillim().catch(() => {}); // טעינה מוקדמת ברקע עם פתיחת האתר
 
-async function fetchPerek(num, isMonthly, verseStart, verseEnd) {
+let fetchId = 0;
+async function fetchPerek(num, isMonthly, verseStart, verseEnd, scroll = true) {
     num = parseInt(num);
     if (!num) return;
     if (isMonthly !== undefined) monthlyMode = !!isMonthly;
+    const id = ++fetchId;
+    openChapters[currentTab] = { num, verseStart, verseEnd };
 
     loader.style.display = 'block';
     chapterContent.style.display = 'none';
@@ -723,6 +746,7 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd) {
 
     try {
         const allChapters = await loadTehillim();
+        if (id !== fetchId) return; // בינתיים נפתח פרק אחר או לשונית אחרת
         let verses = allChapters[num - 1];
         if (verseStart) verses = verses.slice(verseStart - 1);
         if (verseEnd)   verses = verses.slice(0, verseEnd);
@@ -750,8 +774,9 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd) {
 
         updateMarkReadBtn(num);
 
-        document.getElementById('chapterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (scroll) document.getElementById('chapterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
+        if (id !== fetchId) return;
         loader.style.display = 'none';
         emptyState.style.display = 'block';
         emptyState.querySelector('.empty-text').textContent = 'שגיאה בטעינת הפרק. נסה שנית.';
@@ -969,8 +994,9 @@ try {
 
 function applyTextScale() {
     document.documentElement.style.setProperty('--text-scale', TEXT_SCALES[textScaleIndex]);
-    document.getElementById('btnTextSmaller').disabled = textScaleIndex === 0;
-    document.getElementById('btnTextBigger').disabled = textScaleIndex === TEXT_SCALES.length - 1;
+    document.querySelectorAll('[data-text-size]').forEach(b => {
+        b.disabled = textScaleIndex === (b.dataset.textSize === 'smaller' ? 0 : TEXT_SCALES.length - 1);
+    });
 }
 function changeTextScale(dir) {
     const next = textScaleIndex + dir;

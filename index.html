@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="images/rebbe.jpg?v=2">
     <link rel="preload" as="image" href="images/rav-abergel.jpg?v=2">
-    <link rel="stylesheet" href="style.css?v=19">
+    <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 
@@ -117,10 +117,24 @@
             <button class="reading-tab" id="tabTikkun" onclick="switchTab('tikkun')">תיקון הכללי</button>
         </div>
 
-        <!-- Said before reading; on every tab except Tikkun HaKlali, which has its own opening -->
+        <!-- Said before reading: general and personal tabs -->
         <details class="tikkun-intro yehi-ratzon" id="yehiRatzon">
             <summary>יהי רצון לפני הקריאה</summary>
+            <div class="text-tools">
+                <button class="tool-btn" data-text-size="smaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
+                <button class="tool-btn" data-text-size="bigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
+            </div>
             <p>יְהִי רָצוֹן מִלְפָנֶיךָ יְיָ אֱלֹהֵינוּ וְאֱלֹהֵי אֲבוֹתֵינוּ, הַבּוֹחֵר בְּדָוִד עַבְדוֹ וּבְזַרְעוֹ אַחֲרָיו, וְהַבּוֹחֵר בְּשִירוֹת וְתִשְבָּחוֹת, שֶׁתֵּפֶן בְּרַחֲמִים אֶל קְרִיאַת מִזְמוֹרֵי תְהִלִּים שֶׁאֶקְרָא, כְּאִלוּ אֳמָרָם דָוִד הַמֶלֶךְ עָלָיו הַשָׁלוֹם בְּעַצְמוֹ, זְכוּתוֹ יָגֵן עָלֵינוּ. וְיַעֲמוֹד לָנוּ זְכוּת פְּסוּקֵי תְהִלִּים וּזְכוּת תֵבוֹתֵיהֶם וְאוֹתִיוֹתֵיהֶם וּנְקוּדוֹתֵיהֶם וְטַעֲמֵיהֶם, וְהָשֵמוֹת הָיוֹצְאִים מֵהֶם מֵרָאשֵׁי תֵבוֹת וּמִסוֹפֵי תֵבוֹת, לְכַפֵּר חַטֹאתֵינוּ וַעֲווֹנוֹתֵינוּ וּפְשָעֵינוּ, וּלְזַמֵר עָרִיצִים וּלְהַכְרִית כָּל הַחוֹחִים וְהַקוֹצִים הַסוֹבְבִים אֶת הַשׁוֹשַׁנָה הָעֶלְיוֹנָה, וּלְחַבֵּר אֵשֶׁת נְעוּרִים עִם דוֹדָה בְּאַהֲבָה וְאַחֲוָה וְרֵעוּת. וּמִשָׁם יִמָשֵׁךְ לָנוּ שֶׁפָע לְנֶפֶשׁ רוּחַ וּנְשָׁמָה לְטַהֲרֵנוּ מֵעֲווֹנוֹתֵינוּ וְלִסְלוֹחַ חַטֹאתֵינוּ וּלְכַפֵּר פְּשָׁעֵינוּ, כְּמוֹ שֶׁסָלַחְתָ לְדָוִד שֶׁאָמָר מִזְמוֹרִים אֵלוּ לְפָנֶיךָ, כְּמוֹ שֶׁנֶאֱמַר: גַם יְיָ הֶעֱבִיר חַטָאתְךָ לֹא תָמוּת. וְאַל תִקָחֵנוּ מֵהָעוֹלָם הַזֶה קוֹדֶם זְמַנֵנוּ, וְנִזְכֶּה לְחַיִים אֲרוּכִּים טוֹבִים וּמְתוּקָנִים, בְּאוֹפָן שֶׁנוּכַל לְתַקֵן אֶת אֲשֶׁר שִׁיחַתְנוּ. וּזְכוּת דָוִד הָמֶלֶךְ עָלָיו הַשָׁלוֹם, יָגֵן עָלֵינוּ וּבַעֲדֵנוּ שֶׁתַאֲרִיךְ אָפְּךָ עַד שׁוּבֵנוּ אֵלָיךָ בִּתְשוּבָה שְׁלֵמָה לְפָנֶיךָ. וּמֵאוֹצָר מַתְנָת חִנָם חָנֵנוּ כְּדִכְתִיב: וְחַנוֹתִי אֶת אֲשֶׁר אָחוֹן וְרִחַמְתִי אֶת אֲשֶׁר אֲרַחֵם. וּכְשֵׁם שֶׁאָנוּ אוֹמְרִים לְפָנֶיךָ שִׁירָה בָּעוֹלָם הַזֶה, כָּךְ נִזְכֶּה לוֹמַר לְפָנֶיךָ יְיָ אֱלֹהֵינוּ שִׁיר וּשְׁבָחָה לָעוֹלָם הַבָּא. וְעַל יְדֵי אֲמִירַת תְהִלִים תִתְעוֹרֵר חֲבַצֶלֶת הַשָרוֹן, וְלָשִיר בְּקוֹל נָעִים בְּגִילַת וְרַנֵן, כְּבוֹד הַלְבָנוֹן נִתַן לָה, הוֹד וְהָדָר בְּבֵית אֱלֹהֵינוּ, בִּמְהֵרָה בְּיָמֵינוּ, אָמֵן סֶלָה.</p>
+            <p>לְכוּ נְרַנְּנָה לַיְיָ נָרִיעָה לְצוּר יִשְׁעֵנוּ. נְקַדְּמָה פָנָיו בְּתוֹדָה בִּזְמִרוֹת נָרִיעַ לוֹ. כִּי אֵל גָּדוֹל יְיָ וּמֶלֶךְ גָּדוֹל עַל כָּל אֱלֹהִים. וְאַתָּה קָדוֹשׁ יוֹשֵׁב תְּהִלּוֹת יִשְׂרָאֵל.</p>
+        </details>
+
+        <!-- Weekly and monthly: only the opening verses -->
+        <details class="tikkun-intro yehi-ratzon" id="lechuNeranena" open hidden>
+            <summary>לפני הקריאה</summary>
+            <div class="text-tools">
+                <button class="tool-btn" data-text-size="smaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
+                <button class="tool-btn" data-text-size="bigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
+            </div>
             <p>לְכוּ נְרַנְּנָה לַיְיָ נָרִיעָה לְצוּר יִשְׁעֵנוּ. נְקַדְּמָה פָנָיו בְּתוֹדָה בִּזְמִרוֹת נָרִיעַ לוֹ. כִּי אֵל גָּדוֹל יְיָ וּמֶלֶךְ גָּדוֹל עַל כָּל אֱלֹהִים. וְאַתָּה קָדוֹשׁ יוֹשֵׁב תְּהִלּוֹת יִשְׂרָאֵל.</p>
         </details>
 
@@ -188,6 +202,10 @@
                 <div class="general-progress-track"><div class="general-progress-fill" id="tikkunProgressFill"></div></div>
                 <details class="tikkun-intro" id="tikkunIntro" open>
                     <summary>לפני הקריאה</summary>
+                    <div class="text-tools">
+                        <button class="tool-btn" data-text-size="smaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
+                        <button class="tool-btn" data-text-size="bigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
+                    </div>
                     <p>הֲרֵינִי מְקַשֵּׁר עַצְמִי בַּאֲמִירַת הָעֲשָׂרָה מִזְמוֹרִים אֵלּוּ לְכָל הַצַּדִּיקִים הָאֲמִתִּיִּים שֶׁבְּדוֹרֵנוּ, וּלְכָל הַצַּדִּיקִים הָאֲמִתִּיִּים שׁוֹכְנֵי עָפָר, קְדוֹשִׁים אֲשֶׁר בְּאֶרֶץ הֵמָּה, וּבִפְרָט לְרַבֵּנוּ הַקָּדוֹשׁ צַדִּיק יְסוֹד עוֹלָם נַחַל נוֹבֵעַ מְקוֹר חָכְמָה, רַבֵּנוּ נַחְמָן בֶּן פֵיגֶא, זְכוּתוֹ יָגֵן עָלֵינוּ.</p>
                     <p>לְכוּ נְרַנְּנָה לַיְהֹוָה נָרִיעָה לְצוּר יִשְׁעֵנוּ: נְקַדְּמָה פָנָיו בְּתוֹדָה בִּזְמִרוֹת נָרִיעַ לוֹ: כִּי אֵל גָּדוֹל יְהֹוָה וּמֶלֶךְ גָּדוֹל עַל כָּל אֱלֹהִים:</p>
                     <p>הֲרֵינִי מְזַמֵּן אֶת פִּי לְהוֹדוֹת וּלְהַלֵּל וּלְשַׁבֵּחַ אֶת בּוֹרְאִי. לְשֵׁם יִחוּד קוּדְשָא בְּרִיךְ הוּא וּשְׁכִינְתֵּהּ בִּדְחִילוּ וּרְחִימוּ עַל יְדֵי הַהוּא טָמִיר וְנֶעְלַם בְּשֵׁם כָּל יִשְׂרָאֵל:</p>
@@ -245,8 +263,8 @@
                     <h2 id="perekTitle"></h2>
                     <p class="chapter-subtitle" id="chapterSubtitle"></p>
                     <div class="text-tools">
-                        <button class="tool-btn" id="btnTextSmaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
-                        <button class="tool-btn" id="btnTextBigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
+                        <button class="tool-btn" data-text-size="smaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
+                        <button class="tool-btn" data-text-size="bigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
                     </div>
                     <div id="perekBody"></div>
                     <div class="mark-read-wrap">
@@ -267,6 +285,10 @@
         <!-- Said after Tikkun HaKlali; shown only on its tab, opens by itself at the last chapter -->
         <details class="tikkun-intro tikkun-outro" id="tikkunOutro" hidden>
             <summary>לאחר הקריאה</summary>
+            <div class="text-tools">
+                <button class="tool-btn" data-text-size="smaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
+                <button class="tool-btn" data-text-size="bigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
+            </div>
             <p>מִי יִתֵּן מִצִּיּוֹן יְשׁוּעַת יִשְׂרָאֵל, בְּשׁוּב אֲדֹנָי שְׁבוּת עַמּוֹ יָגֵל יַעֲקֹב, יִשְׂמַח יִשְׂרָאֵל. וּתְשׁוּעַת צַדִּיקִים מֵאֲדֹנָי מָעוּזָּם בְּעֵת צָרָה. וַיַּעְזְרֵם אֲדֹנָי וַיְפַלְּטֵם, יְפַלְּטֵם מֵרְשָׁעִים וְיוֹשִׁיעֵם כִּי חָסוּ בּוֹ.</p>
             <p class="tikkun-note">זאת התפילה מצאנו באמתחת הכתובים והיא מעט הכמות ורב האיכות</p>
             <p>רִבּוֹנוֹ שֶׁל עוֹלָם, עִלַּת הָעִלּוֹת וְסִבַּת כָּל הַסִּבּוֹת, אַנְתְּ לְעֵלָּא, לְעֵלָּא מִן כֹּלָּא, וְלֵית לְעֵלָּא מִנָּךְ, דְלֵית מַחֲשָׁבָה תְּפִיסָא בָּךְ כְּלָל. וּלְךָ – דּוּמִיָּה תְהִלָּה; וּמְרוֹמָם עַל כָּל בְּרָכָה וּתְהִלָּה. אוֹתְךָ אֶדְרֹשׁ, אוֹתְךָ אֲבַקֵּשׁ, שֶׁתַּחְתֹּר חֲתִירָה דֶּרֶךְ כְּבוּשָׁה מֵאִתְּךָ, דֶּרֶךְ כָּל הָעוֹלָמוֹת עַד הַהִשְׁתַּלְשְׁלוּת שֶׁלִּי, בַּמָּקוֹם שֶׁאֲנִי עוֹמֵד, כְּפִי אֲשֶׁר נִגְלֶה לְךָ, יוֹדֵעַ תַּעֲלוּמוֹת.</p>
@@ -282,6 +304,6 @@
         <p class="footer-text">© כל הזכויות שמורות ל<span> bsaviran </span> · ספר תהילים</p>
     </footer>
 
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=15"></script>
 </body>
 </html>

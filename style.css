@@ -850,10 +850,11 @@ main {
 }
 
 .yehi-ratzon { max-width: 820px; }
+.tikkun-intro .text-tools { margin: 0.8rem 0 0; }
 .tikkun-outro { max-width: none; margin: 2rem 0 0; }
 /* התפילה עצמה רצופה, בלי רווח בין הפסקאות */
 .tikkun-outro p:not(.tikkun-note) + p:not(.tikkun-note) { margin-top: 0; }
-.tikkun-intro .tikkun-note { font-size: 0.9rem; color: var(--text-dim); }
+.tikkun-intro .tikkun-note { font-size: calc(0.9rem * var(--text-scale, 1)); color: var(--text-dim); }
 
 /* === PERSONAL READING === */
 .general-chapter-btn.picked { background: var(--gold); color: var(--deep); border-color: var(--gold); font-weight: 700; }
