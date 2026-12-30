@@ -233,7 +233,7 @@ header {
     border: 1px solid rgba(201,168,76,0.15);
     border-radius: 16px;
     padding: 5px;
-    max-width: 480px;
+    max-width: 660px;
     margin-left: auto;
     margin-right: auto;
 }
@@ -824,6 +824,27 @@ main {
     .general-grid { grid-template-columns: repeat(8, 1fr); }
 }
 
+/* === PERSONAL READING === */
+.general-chapter-btn.picked { background: var(--gold); color: var(--deep); border-color: var(--gold); font-weight: 700; }
+/* במגע, hover נשאר אחרי לחיצה ופרק שהוסר היה נראה עדיין מסומן */
+@media (hover: none) {
+    #personalGrid .general-chapter-btn:not(.picked):not(.reading):not(.done):hover { background: var(--navy-mid); color: var(--gold); border-color: rgba(201,168,76,0.25); }
+}
+.personal-actions { text-align: center; margin-bottom: 1.4rem; }
+.btn-personal-edit {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    color: var(--gold);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 9px 24px;
+    cursor: pointer;
+}
+.btn-personal-edit:hover { background: var(--gold); color: var(--deep); }
+.personal-note { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: 1.2rem; }
+
 /* Monthly chapter buttons - silver */
 .month-chapter-btn {
     background: var(--navy-mid);
@@ -1333,8 +1354,8 @@ footer {
     main { padding: 1.5rem 1rem 4rem; }
 
     /* Tabs */
-    .reading-tabs { max-width: 100%; margin-bottom: 1.2rem; }
-    .reading-tab { font-size: 0.74rem; padding: 9px 4px; }
+    .reading-tabs { max-width: 100%; margin-bottom: 1.2rem; display: grid; grid-template-columns: 1fr 1fr; }
+    .reading-tab { font-size: 0.85rem; padding: 9px 4px; }
     .general-grid { grid-template-columns: repeat(6, 1fr); gap: 5px; }
     .general-chapter-btn { font-size: 0.72rem; padding: 6px 0; }
 

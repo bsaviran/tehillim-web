@@ -108,10 +108,17 @@ function switchTab(tab) {
     document.getElementById('sectionMonthly').classList.toggle('active', tab === 'monthly');
     document.getElementById('tabGeneral').classList.toggle('active', tab === 'general');
     document.getElementById('sectionGeneral').classList.toggle('active', tab === 'general');
-    generalMode = tab === 'general';
-    document.getElementById('btnRandom').hidden = !generalMode;
+    document.getElementById('tabPersonal').classList.toggle('active', tab === 'personal');
+    document.getElementById('sectionPersonal').classList.toggle('active', tab === 'personal');
+    // בלשונית האישית, פרק שאינו ברשימה מתנהג כמו בקריאה הכללית
+    generalMode = tab === 'general' || tab === 'personal';
+    document.getElementById('btnRandom').hidden = tab !== 'general';
     if (generalMode) monthlyMode = false;
-    if (currentChapter) updateMarkReadBtn(currentChapter);
+    if (tab === 'personal') renderPersonal();
+    if (currentChapter) {
+        updateMarkReadBtn(currentChapter);
+        updateChapterNav();
+    }
 }
 
 // =====================
@@ -377,6 +384,105 @@ function buildGeneralGrid() {
 buildGeneralGrid();
 
 // =====================
+// קריאה אישית — רשימת פרקים שהקורא בוחר, נשמרת בדפדפן שלו בלבד
+// =====================
+const personalListKey = 'tehillim_personal_list';
+const personalReadKey = 'tehillim_personal_read';
+let personalEditing = false;
+
+function getPersonalList() {
+    try {
+        const list = JSON.parse(localStorage.getItem(personalListKey) || '[]');
+        return [...new Set(list)].filter(n => Number.isInteger(n) && n >= 1 && n <= 150).sort((a, b) => a - b);
+    } catch { return []; }
+}
+// הסימונים נשמרים עם התאריך, ולכן מתאפסים מעצמם ביום חדש
+function getPersonalReadSet() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(personalReadKey) || '{}');
+        return new Set(saved.date === new Date().toDateString() ? saved.read : []);
+    } catch { return new Set(); }
+}
+function savePersonalReadSet(set) {
+    localStorage.setItem(personalReadKey, JSON.stringify({ date: new Date().toDateString(), read: [...set] }));
+}
+function isPersonalChapter(num) {
+    return currentTab === 'personal' && getPersonalList().includes(num);
+}
+
+function renderPersonal() {
+    const list = getPersonalList();
+    const readSet = getPersonalReadSet();
+    const grid = document.getElementById('personalGrid');
+    const progress = document.getElementById('personalProgress');
+    const readCount = list.filter(n => readSet.has(n)).length;
+
+    grid.innerHTML = '';
+    const chapters = personalEditing ? Array.from({ length: 150 }, (_, i) => i + 1) : list;
+    chapters.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'general-chapter-btn';
+        btn.dataset.num = ch;
+        btn.textContent = toGematria(ch);
+        btn.title = `פרק ${toGematria(ch)}`;
+        if (personalEditing) {
+            const picked = list.includes(ch);
+            btn.classList.toggle('picked', picked);
+            btn.setAttribute('aria-pressed', picked);
+            btn.onclick = () => togglePersonalChapter(ch, btn);
+        } else {
+            btn.classList.toggle('done', readSet.has(ch));
+            btn.classList.toggle('reading', ch === currentChapter);
+            btn.onclick = () => { generalMode = true; fetchPerek(ch, false); };
+        }
+        grid.appendChild(btn);
+    });
+
+    if (personalEditing) updatePersonalPickCount(list.length);
+    else if (!list.length) progress.textContent = 'עוד לא בחרת פרקים. אפשר להוסיף כל פרק שתרצה לקרוא באופן קבוע';
+    else if (readCount) progress.innerHTML = `נקראו היום <strong>${readCount}</strong> מתוך ${list.length}`;
+    else progress.textContent = list.length === 1 ? 'פרק אחד ברשימה' : `${list.length} פרקים ברשימה`;
+
+    document.getElementById('personalTrack').hidden = personalEditing || !list.length;
+    document.getElementById('personalProgressFill').style.width = (list.length ? readCount / list.length * 100 : 0) + '%';
+    document.getElementById('btnClearPersonal').hidden = personalEditing || !readCount;
+    document.getElementById('btnPersonalEdit').textContent =
+        personalEditing ? '✓ סיום' : list.length ? '✎ עריכת הרשימה' : '+ בחירת פרקים';
+}
+
+function updatePersonalPickCount(count) {
+    document.getElementById('personalProgress').innerHTML =
+        `לחיצה על פרק מוסיפה או מסירה אותו · נבחרו <strong>${count}</strong>`;
+}
+
+function togglePersonalEdit() {
+    personalEditing = !personalEditing;
+    renderPersonal();
+    if (!personalEditing) document.getElementById('sectionPersonal').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function togglePersonalChapter(num, btn) {
+    const list = getPersonalList();
+    const picked = !list.includes(num);
+    const next = picked ? [...list, num].sort((a, b) => a - b) : list.filter(n => n !== num);
+    localStorage.setItem(personalListKey, JSON.stringify(next));
+    btn.classList.toggle('picked', picked);
+    btn.setAttribute('aria-pressed', picked);
+    updatePersonalPickCount(next.length);
+    if (currentChapter) {
+        updateMarkReadBtn(currentChapter);
+        updateChapterNav();
+    }
+}
+
+function clearPersonalReads() {
+    if (!confirm('למחוק את הסימונים של הקריאה האישית? רשימת הפרקים תישאר.')) return;
+    localStorage.removeItem(personalReadKey);
+    renderPersonal();
+    if (currentChapter) updateMarkReadBtn(currentChapter);
+}
+
+// =====================
 // SELECT WEEKLY DAY
 // =====================
 function selectDay(index) {
@@ -534,7 +640,7 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd) {
     document.querySelectorAll('.month-chapter-btn').forEach(b => {
         b.classList.toggle('reading', parseInt(b.dataset.num) === num);
     });
-    document.querySelectorAll('.general-chapter-btn').forEach(b => {
+    document.querySelectorAll('.general-chapter-btn:not([aria-pressed])').forEach(b => {
         b.classList.toggle('reading', parseInt(b.dataset.num) === num);
     });
 
@@ -556,11 +662,7 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd) {
             : '';
         perekBody.innerHTML = cleanText;
 
-        chapterCounter.textContent = `${num} / 150`;
-        const [navMin, navMax] = getNavRange(num);
-        document.getElementById('btnPrev').disabled = num <= navMin;
-        document.getElementById('btnNext').disabled = num >= navMax;
-
+        updateChapterNav();
 
         loader.style.display = 'none';
         chapterContent.style.display = 'block';
@@ -584,7 +686,8 @@ function updateMarkReadBtn(num) {
     const text = document.getElementById('markReadText');
     if (!btn) return;
     const monthSet = getMonthReadSet();
-    const read = generalMode ? getGeneralReadSet().has(num)
+    const read = isPersonalChapter(num) ? getPersonalReadSet().has(num)
+        : generalMode ? getGeneralReadSet().has(num)
         : monthlyMode ? monthSet.has(currentReadKey) : isRead(num);
     btn.className = 'btn-mark-read' + (read ? ' done' : '');
     icon.textContent = read ? '✓' : '☐';
@@ -592,9 +695,10 @@ function updateMarkReadBtn(num) {
 }
 
 function updateReadUI(num) {
+    if (currentTab === 'personal') renderPersonal();
     // General buttons
     const gSet = getGeneralReadSet();
-    document.querySelectorAll('.general-chapter-btn').forEach(b => {
+    document.querySelectorAll('#generalGrid .general-chapter-btn').forEach(b => {
         if (parseInt(b.dataset.num) === num) b.classList.toggle('done', gSet.has(num));
     });
     updateGeneralProgress();
@@ -656,7 +760,12 @@ function updateReadUI(num) {
 
 function toggleRead() {
     if (!currentChapter) return;
-    if (generalMode) {
+    if (isPersonalChapter(currentChapter)) {
+        const s = getPersonalReadSet();
+        if (s.has(currentChapter)) s.delete(currentChapter);
+        else s.add(currentChapter);
+        savePersonalReadSet(s);
+    } else if (generalMode) {
         const s = getGeneralReadSet();
         if (s.has(currentChapter)) s.delete(currentChapter);
         else s.add(currentChapter);
@@ -689,10 +798,29 @@ function getNavRange(num) {
     return [1, 150];
 }
 
-function navigate(dir) {
+// הפרק הבא (1) או הקודם (-1), או null אם אין. בקריאה אישית – לפי הרשימה של הקורא
+function getNavTarget(dir) {
+    if (isPersonalChapter(currentChapter)) {
+        const list = getPersonalList();
+        return list[list.indexOf(currentChapter) + dir] || null;
+    }
     const next = currentChapter + dir;
     const [navMin, navMax] = getNavRange(currentChapter);
-    if (next < navMin || next > navMax) return;
+    return next < navMin || next > navMax ? null : next;
+}
+
+function updateChapterNav() {
+    const list = getPersonalList();
+    chapterCounter.textContent = isPersonalChapter(currentChapter)
+        ? `${list.indexOf(currentChapter) + 1} / ${list.length}`
+        : `${currentChapter} / 150`;
+    document.getElementById('btnPrev').disabled = !getNavTarget(-1);
+    document.getElementById('btnNext').disabled = !getNavTarget(1);
+}
+
+function navigate(dir) {
+    const next = getNavTarget(dir);
+    if (!next) return;
     fetchPerek(next, monthlyMode && selectedMonthDay !== null);
 }
 
@@ -723,7 +851,7 @@ function clearMonthlyReads() {
 function clearGeneralReads() {
     if (!confirm('למחוק את כל הסימונים של הקריאה הכללית?')) return;
     localStorage.removeItem(generalKey);
-    document.querySelectorAll('.general-chapter-btn').forEach(b => b.classList.remove('done'));
+    document.querySelectorAll('#generalGrid .general-chapter-btn').forEach(b => b.classList.remove('done'));
     updateGeneralProgress();
     if (currentChapter) updateMarkReadBtn(currentChapter);
 }
