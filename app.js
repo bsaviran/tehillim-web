@@ -110,14 +110,17 @@ function switchTab(tab) {
     document.getElementById('sectionGeneral').classList.toggle('active', tab === 'general');
     document.getElementById('tabPersonal').classList.toggle('active', tab === 'personal');
     document.getElementById('sectionPersonal').classList.toggle('active', tab === 'personal');
-    // בלשונית האישית, פרק שאינו ברשימה מתנהג כמו בקריאה הכללית
-    generalMode = tab === 'general' || tab === 'personal';
+    document.getElementById('tabTikkun').classList.toggle('active', tab === 'tikkun');
+    document.getElementById('sectionTikkun').classList.toggle('active', tab === 'tikkun');
+    // באישית ובתיקון הכללי, פרק שאינו ברשימה מתנהג כמו בקריאה הכללית
+    generalMode = tab === 'general' || tab === 'personal' || tab === 'tikkun';
     document.getElementById('btnRandom').hidden = tab !== 'general';
-    // בחירה חופשית של פרק רק בקריאה הכללית; בשאר קוראים לפי הימים או לפי הרשימה האישית
+    // בחירה חופשית של פרק רק בקריאה הכללית; בשאר קוראים לפי הימים או לפי רשימה
     document.getElementById('selectorSection').hidden = tab !== 'general';
     document.getElementById('selectorDivider').hidden = tab !== 'general';
     if (generalMode) monthlyMode = false;
     if (tab === 'personal') renderPersonal();
+    if (tab === 'tikkun') renderTikkun();
     if (currentChapter) {
         updateMarkReadBtn(currentChapter);
         updateChapterNav();
@@ -400,22 +403,59 @@ function getPersonalList() {
     } catch { return []; }
 }
 // הסימונים נשמרים עם התאריך, ולכן מתאפסים מעצמם ביום חדש
-function getPersonalReadSet() {
+function getDailyReadSet(key) {
     try {
-        const saved = JSON.parse(localStorage.getItem(personalReadKey) || '{}');
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
         return new Set(saved.date === new Date().toDateString() ? saved.read : []);
     } catch { return new Set(); }
 }
-function savePersonalReadSet(set) {
-    localStorage.setItem(personalReadKey, JSON.stringify({ date: new Date().toDateString(), read: [...set] }));
+function saveDailyReadSet(key, set) {
+    localStorage.setItem(key, JSON.stringify({ date: new Date().toDateString(), read: [...set] }));
 }
-function isPersonalChapter(num) {
-    return currentTab === 'personal' && getPersonalList().includes(num);
+// תיקון הכללי — עשרת המזמורים, לפי הסדר
+const tikkunList = [16, 32, 41, 42, 59, 77, 90, 105, 137, 150];
+const tikkunReadKey = 'tehillim_tikkun_read';
+
+// הרשימה והסימונים של הלשונית הנוכחית, אם הפרק שייך לרשימה (אישית / תיקון הכללי); אחרת null
+function getActiveList(num) {
+    const active = currentTab === 'personal' ? { list: getPersonalList(), key: personalReadKey }
+        : currentTab === 'tikkun' ? { list: tikkunList, key: tikkunReadKey } : null;
+    return active && active.list.includes(num) ? active : null;
+}
+
+function renderTikkun() {
+    const readSet = getDailyReadSet(tikkunReadKey);
+    const readCount = tikkunList.filter(n => readSet.has(n)).length;
+    const grid = document.getElementById('tikkunGrid');
+    grid.innerHTML = '';
+    tikkunList.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'general-chapter-btn';
+        btn.dataset.num = ch;
+        btn.textContent = toGematria(ch);
+        btn.title = `פרק ${toGematria(ch)}`;
+        btn.classList.toggle('done', readSet.has(ch));
+        btn.classList.toggle('reading', ch === currentChapter);
+        btn.onclick = () => { generalMode = true; fetchPerek(ch, false); };
+        grid.appendChild(btn);
+    });
+    document.getElementById('tikkunProgress').innerHTML = readCount
+        ? `נקראו היום <strong>${readCount}</strong> מתוך ${tikkunList.length}`
+        : '10 מזמורים · בחר מזמור כדי להתחיל';
+    document.getElementById('tikkunProgressFill').style.width = (readCount / tikkunList.length * 100) + '%';
+    document.getElementById('btnClearTikkun').hidden = !readCount;
+}
+
+function clearTikkunReads() {
+    if (!confirm('למחוק את הסימונים של תיקון הכללי?')) return;
+    localStorage.removeItem(tikkunReadKey);
+    renderTikkun();
+    if (currentChapter) updateMarkReadBtn(currentChapter);
 }
 
 function renderPersonal() {
     const list = getPersonalList();
-    const readSet = getPersonalReadSet();
+    const readSet = getDailyReadSet(personalReadKey);
     const grid = document.getElementById('personalGrid');
     const progress = document.getElementById('personalProgress');
     const readCount = list.filter(n => readSet.has(n)).length;
@@ -689,7 +729,8 @@ function updateMarkReadBtn(num) {
     const text = document.getElementById('markReadText');
     if (!btn) return;
     const monthSet = getMonthReadSet();
-    const read = isPersonalChapter(num) ? getPersonalReadSet().has(num)
+    const active = getActiveList(num);
+    const read = active ? getDailyReadSet(active.key).has(num)
         : generalMode ? getGeneralReadSet().has(num)
         : monthlyMode ? monthSet.has(currentReadKey) : isRead(num);
     btn.className = 'btn-mark-read' + (read ? ' done' : '');
@@ -699,6 +740,7 @@ function updateMarkReadBtn(num) {
 
 function updateReadUI(num) {
     if (currentTab === 'personal') renderPersonal();
+    if (currentTab === 'tikkun') renderTikkun();
     // General buttons
     const gSet = getGeneralReadSet();
     document.querySelectorAll('#generalGrid .general-chapter-btn').forEach(b => {
@@ -763,11 +805,12 @@ function updateReadUI(num) {
 
 function toggleRead() {
     if (!currentChapter) return;
-    if (isPersonalChapter(currentChapter)) {
-        const s = getPersonalReadSet();
+    const active = getActiveList(currentChapter);
+    if (active) {
+        const s = getDailyReadSet(active.key);
         if (s.has(currentChapter)) s.delete(currentChapter);
         else s.add(currentChapter);
-        savePersonalReadSet(s);
+        saveDailyReadSet(active.key, s);
     } else if (generalMode) {
         const s = getGeneralReadSet();
         if (s.has(currentChapter)) s.delete(currentChapter);
@@ -801,11 +844,11 @@ function getNavRange(num) {
     return [1, 150];
 }
 
-// הפרק הבא (1) או הקודם (-1), או null אם אין. בקריאה אישית – לפי הרשימה של הקורא
+// הפרק הבא (1) או הקודם (-1), או null אם אין. באישית ובתיקון הכללי – לפי הרשימה
 function getNavTarget(dir) {
-    if (isPersonalChapter(currentChapter)) {
-        const list = getPersonalList();
-        return list[list.indexOf(currentChapter) + dir] || null;
+    const active = getActiveList(currentChapter);
+    if (active) {
+        return active.list[active.list.indexOf(currentChapter) + dir] || null;
     }
     const next = currentChapter + dir;
     const [navMin, navMax] = getNavRange(currentChapter);
@@ -813,9 +856,9 @@ function getNavTarget(dir) {
 }
 
 function updateChapterNav() {
-    const list = getPersonalList();
-    chapterCounter.textContent = isPersonalChapter(currentChapter)
-        ? `${list.indexOf(currentChapter) + 1} / ${list.length}`
+    const active = getActiveList(currentChapter);
+    chapterCounter.textContent = active
+        ? `${active.list.indexOf(currentChapter) + 1} / ${active.list.length}`
         : `${currentChapter} / 150`;
     document.getElementById('btnPrev').disabled = !getNavTarget(-1);
     document.getElementById('btnNext').disabled = !getNavTarget(1);

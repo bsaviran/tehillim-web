@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="images/rebbe.jpg?v=2">
     <link rel="preload" as="image" href="images/rav-abergel.jpg?v=2">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -114,6 +114,7 @@
             <button class="reading-tab" id="tabDaily" onclick="switchTab('daily')">📅 קריאה שבועית</button>
             <button class="reading-tab" id="tabMonthly" onclick="switchTab('monthly')">🌙 קריאה חודשית</button>
             <button class="reading-tab" id="tabPersonal" onclick="switchTab('personal')">⭐ קריאה אישית</button>
+            <button class="reading-tab" id="tabTikkun" onclick="switchTab('tikkun')">🕯️ תיקון הכללי</button>
         </div>
 
         <!-- === DAILY / WEEKLY SECTION === -->
@@ -166,6 +167,20 @@
                 <div class="general-progress" id="generalProgress"></div>
                 <div class="general-progress-track"><div class="general-progress-fill" id="generalProgressFill"></div></div>
                 <div class="general-grid" id="generalGrid"></div>
+            </div>
+        </div>
+
+        <!-- === TIKKUN HAKLALI SECTION (10 chapters) === -->
+        <div class="reading-section" id="sectionTikkun">
+            <div class="general-section">
+                <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:1.2rem;">
+                    <p class="daily-label" style="margin-bottom:0;">✦ תיקון הכללי · עשרת המזמורים ✦</p>
+                    <button class="btn-clear-reads" id="btnClearTikkun" onclick="clearTikkunReads()"> נקה סימונים</button>
+                </div>
+                <div class="general-progress" id="tikkunProgress"></div>
+                <div class="general-progress-track"><div class="general-progress-fill" id="tikkunProgressFill"></div></div>
+                <div class="general-grid" id="tikkunGrid"></div>
+                <p class="personal-note">לפי רבי נחמן מברסלב · הסימונים מתאפסים בכל יום</p>
             </div>
         </div>
 
