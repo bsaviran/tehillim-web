@@ -124,6 +124,7 @@ function switchTab(tab) {
     if (tab === 'monthly' && selectedMonthDay === null) selectMonthDay(todayHebrewDay - 1, false);
     if (tab === 'personal') renderPersonal();
     if (tab === 'tikkun') renderTikkun();
+    updateTikkunOutro();
     updateEmptyState();
     if (currentChapter) {
         updateMarkReadBtn(currentChapter);
@@ -469,6 +470,13 @@ function renderTikkun() {
     document.getElementById('btnClearTikkun').hidden = !readCount;
 }
 
+// הקטע שאחרי הקריאה מופיע מתחת למזמור, ונפתח מעצמו במזמור האחרון
+function updateTikkunOutro() {
+    const outro = document.getElementById('tikkunOutro');
+    outro.hidden = currentTab !== 'tikkun';
+    outro.open = currentChapter === tikkunList[tikkunList.length - 1];
+}
+
 function clearTikkunReads() {
     if (!confirm('למחוק את הסימונים של תיקון הכללי?')) return;
     localStorage.removeItem(tikkunReadKey);
@@ -731,6 +739,7 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd) {
         perekBody.innerHTML = cleanText;
 
         updateChapterNav();
+        updateTikkunOutro();
 
         loader.style.display = 'none';
         chapterContent.style.display = 'block';

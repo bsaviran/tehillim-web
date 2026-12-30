@@ -827,6 +827,32 @@ main {
 /* === TIKKUN HAKLALI === */
 #tikkunGrid { grid-template-columns: repeat(5, 1fr); max-width: 480px; margin: 0 auto; }
 
+.tikkun-intro {
+    background: linear-gradient(135deg, var(--gold-dim), var(--panel-bg));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    padding: 16px 20px;
+    max-width: 640px;
+    margin: 0 auto 1.6rem;
+}
+.tikkun-intro summary {
+    color: var(--gold-light);
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.tikkun-intro p {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: calc(1.1rem * var(--text-scale, 1));
+    line-height: 1.9;
+    margin-top: 0.9rem;
+}
+
+.tikkun-outro { max-width: none; margin: 2rem 0 0; }
+.tikkun-outro p { line-height: 2.1; }
+.tikkun-intro .tikkun-note { font-size: 0.9rem; color: var(--text-dim); }
+
 /* === PERSONAL READING === */
 .general-chapter-btn.picked { background: var(--gold); color: var(--deep); border-color: var(--gold); font-weight: 700; }
 /* במגע, hover נשאר אחרי לחיצה ופרק שהוסר היה נראה עדיין מסומן */
