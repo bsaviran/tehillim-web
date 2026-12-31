@@ -468,6 +468,10 @@ function getActiveList(num) {
     return active && active.list.includes(num) ? active : null;
 }
 
+function isPersonalFlow(num) {
+    return currentTab === 'personal' && getPersonalList().includes(num);
+}
+
 function renderTikkun() {
     const readSet = getDailyReadSet(tikkunReadKey);
     const readCount = tikkunList.filter(n => readSet.has(n)).length;
@@ -553,6 +557,12 @@ function updatePersonalPickCount(count) {
 function togglePersonalEdit() {
     personalEditing = !personalEditing;
     renderPersonal();
+    if (!personalEditing && currentChapter) {
+        // הרשימה אולי השתנתה: מרעננים את הרצף הפתוח, או סוגרים אם הפרק הוסר
+        if (!isPersonalFlow(currentChapter)) delete openChapters.personal;
+        restoreTabChapter();
+        updateEmptyState();
+    }
     if (!personalEditing) document.getElementById('sectionPersonal').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -565,17 +575,13 @@ function togglePersonalChapter(num, btn) {
     btn.setAttribute('aria-pressed', picked);
     updatePersonalPickCount(next.length);
     updateEmptyState();
-    if (currentChapter) {
-        updateMarkReadBtn(currentChapter);
-        updateChapterNav();
-    }
 }
 
 function clearPersonalReads() {
     if (!confirm('למחוק את הסימונים של הקריאה האישית? רשימת הפרקים תישאר.')) return;
     localStorage.removeItem(personalReadKey);
     renderPersonal();
-    if (currentChapter) updateMarkReadBtn(currentChapter);
+    updateFlowMarks();
 }
 
 // =====================
@@ -713,6 +719,44 @@ function loadTehillim() {
 }
 loadTehillim().catch(() => {}); // טעינה מוקדמת ברקע עם פתיחת האתר
 
+function versesHtml(verses, baseVerse) {
+    return verses.map((v, i) => {
+        const verseNum = toGematria(baseVerse + i);
+        return `<span style="color:var(--gold);font-size:0.85em;margin-left:8px;opacity:0.7;">${verseNum}</span>${v}`;
+    }).join(' '); // כל פסוק כבר מסתיים בסוף פסוק (׃) בטקסט עצמו
+}
+
+// קריאה אישית: כל הפרקים שברשימה ברצף, לכל פרק כפתור "קראתי" משלו
+function renderPersonalFlow(allChapters) {
+    perekTitle.textContent = 'הפרקים שלי';
+    perekBody.innerHTML = getPersonalList().map(ch => `
+        <section class="flow-chapter" data-num="${ch}">
+            <h3 class="flow-title">פרק ${toGematria(ch)}</h3>
+            <div>${versesHtml(allChapters[ch - 1], 1)}</div>
+            <div class="mark-read-wrap"><button onclick="togglePersonalRead(${ch})"></button></div>
+        </section>`).join('');
+    updateFlowMarks();
+}
+
+function updateFlowMarks() {
+    const readSet = getDailyReadSet(personalReadKey);
+    perekBody.querySelectorAll('.flow-chapter').forEach(section => {
+        const read = readSet.has(parseInt(section.dataset.num));
+        const btn = section.querySelector('.mark-read-wrap button');
+        btn.className = 'btn-mark-read' + (read ? ' done' : '');
+        btn.textContent = read ? '✓ נקרא · לחץ לביטול' : '☐ קראתי';
+    });
+}
+
+function togglePersonalRead(num) {
+    const s = getDailyReadSet(personalReadKey);
+    if (s.has(num)) s.delete(num);
+    else s.add(num);
+    saveDailyReadSet(personalReadKey, s);
+    updateFlowMarks();
+    renderPersonal();
+}
+
 let fetchId = 0;
 async function fetchPerek(num, isMonthly, verseStart, verseEnd, scroll = true) {
     num = parseInt(num);
@@ -752,16 +796,14 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd, scroll = true) {
         if (verseEnd)   verses = verses.slice(0, verseEnd);
 
         const baseVerse = verseStart || 1;
-        const cleanText = verses.map((v, i) => {
-            const verseNum = toGematria(baseVerse + i);
-            return `<span style="color:var(--gold);font-size:0.85em;margin-left:8px;opacity:0.7;">${verseNum}</span>${v}`;
-        }).join(' '); // כל פסוק כבר מסתיים בסוף פסוק (׃) בטקסט עצמו
-
-        perekTitle.textContent = `פרק ${toGematria(num)}`;
-        const verseRangeText = (verseStart || verseEnd)
-            ? ` · פסוקים ${toGematria(baseVerse)}–${toGematria(verseEnd || verses.length + baseVerse - 1)}`
-            : '';
-        perekBody.innerHTML = cleanText;
+        const flow = isPersonalFlow(num);
+        chapterContent.classList.toggle('flow', flow);
+        if (flow) {
+            renderPersonalFlow(allChapters);
+        } else {
+            perekTitle.textContent = `פרק ${toGematria(num)}`;
+            perekBody.innerHTML = versesHtml(verses, baseVerse);
+        }
 
         updateChapterNav();
         updateTikkunOutro();
@@ -774,7 +816,11 @@ async function fetchPerek(num, isMonthly, verseStart, verseEnd, scroll = true) {
 
         updateMarkReadBtn(num);
 
-        if (scroll) document.getElementById('chapterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (scroll) {
+            // בקריאה האישית גוללים לפרק שנבחר בתוך הרצף; לראשון – לתחילת הכרטיס
+            const section = flow && num !== getPersonalList()[0] && perekBody.querySelector(`[data-num="${num}"]`);
+            (section || document.getElementById('chapterCard')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     } catch (e) {
         if (id !== fetchId) return;
         loader.style.display = 'none';

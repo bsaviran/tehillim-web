@@ -857,6 +857,12 @@ main {
 .tikkun-intro .tikkun-note { font-size: calc(0.9rem * var(--text-scale, 1)); color: var(--text-dim); }
 
 /* === PERSONAL READING === */
+/* כל הפרקים שברשימה ברצף אחד, בלי הקודם/הבא */
+#chapterContent.flow > .mark-read-wrap, #chapterContent.flow > .chapter-nav { display: none; }
+.flow-chapter { scroll-margin-top: 90px; }
+.flow-chapter + .flow-chapter { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid rgba(201,168,76,0.2); }
+.flow-title { color: var(--gold); font-size: 1.35em; font-weight: 900; text-align: center; line-height: 1.5; margin-bottom: 1rem; }
+.flow-chapter .mark-read-wrap { margin-top: 1.5rem; line-height: 1.5; }
 .general-chapter-btn.picked { background: var(--gold); color: var(--deep); border-color: var(--gold); font-weight: 700; }
 /* במגע, hover נשאר אחרי לחיצה ופרק שהוסר היה נראה עדיין מסומן */
 @media (hover: none) {
